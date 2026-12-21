@@ -26,20 +26,13 @@ set(PARSER_SOURCE_FILES "")
 # module but define nothing belonging to it - so they build in python-cpp.
 set(STDLIB_SOURCE_FILES
     # cmake-format: sortable
-    runtime/AssertionError.cpp
-    runtime/AttributeError.cpp
     runtime/Exception.cpp
     runtime/Import.cpp
     runtime/ImportError.cpp
-    runtime/IndexError.cpp
-    runtime/KeyError.cpp
-    runtime/LookupError.cpp
+    runtime/BuiltinExceptions.cpp
     runtime/MemoryError.cpp
     runtime/ModuleNotFoundError.cpp
-    runtime/NameError.cpp
     runtime/NotImplemented.cpp
-    runtime/NotImplementedError.cpp
-    runtime/OSError.cpp
     runtime/PyBool.cpp
     runtime/PyBoundMethod.cpp
     runtime/PyBuiltInMethod.cpp
@@ -70,17 +63,9 @@ set(STDLIB_SOURCE_FILES
     runtime/PyStaticMethod.cpp
     runtime/PySuper.cpp
     runtime/PyZip.cpp
-    runtime/RuntimeError.cpp
     runtime/SourceManager.cpp
     runtime/StopIteration.cpp
-    runtime/SyntaxError.cpp
-    runtime/TypeError.cpp
-    runtime/UnboundLocalError.cpp
-    runtime/ValueError.cpp
-    runtime/warnings/DeprecationWarning.cpp
-    runtime/warnings/ImportWarning.cpp
-    runtime/warnings/PendingDeprecationWarning.cpp
-    runtime/warnings/ResourceWarning.cpp)
+    runtime/SyntaxError.cpp)
 
 # Translation units belonging to the `py.runtime` module: the .cpp counterparts of
 # the interface partitions listed in python-runtime's FILE_SET. Each defines members
@@ -94,7 +79,6 @@ set(RUNTIME_SOURCE_FILES
     ast/ASTArena.cpp
     executable/bytecode/instructions/Instructions.cpp
     executable/bytecode/BytecodeProgram.cpp
-    runtime/warnings/Warning.cpp
     runtime/modules/BuiltinsModule.cpp
     runtime/modules/CodecsModule.cpp
     runtime/modules/GcModule.cpp
@@ -217,6 +201,7 @@ set(RUNTIME_SOURCE_FILES
     interpreter/InterpreterSession.cpp
     runtime/BaseException.cpp
     runtime/GeneratorInterface.cpp
+    runtime/SystemExit.cpp
     runtime/PyAsyncGenerator.cpp
     runtime/PyCell.cpp
     runtime/PyCode.cpp
@@ -296,16 +281,10 @@ target_sources(python-runtime
       runtime/runtime.cppm
       executable/bytecode/instructions/Instructions.cppm
       runtime/Klass.cppm
-      runtime/AssertionError.cppm
-      runtime/AttributeError.cppm
       runtime/ImportError.cppm
-      runtime/IndexError.cppm
-      runtime/LookupError.cppm
       runtime/MemoryError.cppm
       runtime/ModuleNotFoundError.cppm
       runtime/NotImplemented.cppm
-      runtime/NotImplementedError.cppm
-      runtime/OSError.cppm
       runtime/PyArgParser.cppm
       runtime/PyBoundMethod.cppm
       runtime/PyBuiltInMethod.cppm
@@ -335,26 +314,18 @@ target_sources(python-runtime
       runtime/PyStaticMethod.cppm
       runtime/PySuper.cppm
       runtime/PyZip.cppm
-      runtime/RuntimeError.cppm
       runtime/StopIteration.cppm
       runtime/SyntaxError.cppm
-      runtime/TypeError.cppm
-      runtime/UnboundLocalError.cppm
-      runtime/ValueError.cppm
       runtime/utilities.cppm
-      runtime/warnings/DeprecationWarning.cppm
-      runtime/warnings/ImportWarning.cppm
-      runtime/warnings/PendingDeprecationWarning.cppm
-      runtime/warnings/ResourceWarning.cppm
-      runtime/warnings/Warning.cppm
       runtime/modules/Modules.cppm
       runtime/BaseException.cppm
+      runtime/BuiltinException.cppm
       runtime/concepts.cppm
       runtime/Exception.cppm
       runtime/GeneratorInterface.cppm
       runtime/Import.cppm
-      runtime/KeyError.cppm
-      runtime/NameError.cppm
+      runtime/BuiltinExceptions.cppm
+      runtime/SystemExit.cppm
       runtime/PyAsyncGenerator.cppm
       runtime/PyBool.cppm
       runtime/PyCell.cppm

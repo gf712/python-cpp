@@ -4,6 +4,7 @@ module;
 
 export module py.runtime:syntax_error;
 import :baseexception;
+import :builtin_exception;
 import :dict;
 import :exception;
 import :object;
@@ -28,9 +29,8 @@ struct SyntaxErrorLocation
 	std::string text;
 };
 
-class SyntaxError : public Exception
+class SyntaxError : public BuiltinException<SyntaxError, Exception, "SyntaxError">
 {
-	friend class ::Heap;
 	friend class py::detail::Allocator;
 	friend BaseException *syntax_error(std::string);
 	friend BaseException *syntax_error(std::string, SyntaxErrorLocation);
@@ -42,26 +42,27 @@ class SyntaxError : public Exception
 	PyObject *m_lineno;
 	PyObject *m_offset;
 
-  private:
+  protected:
 	SyntaxError(PyType *type);
-	SyntaxError(PyTuple *args);
+	SyntaxError(PyType *type, PyTuple *args);
 
-	static SyntaxError *create(PyTuple *);
-
+  private:
 	static SyntaxError *create(std::string message);
 
 	static SyntaxError *create(std::string message, SyntaxErrorLocation location);
 
   public:
+	using BuiltinException::create;
+
 	static PyResult<PyObject *> __new__(const PyType *type, PyTuple *args, PyDict *kwargs);
 
 	PyResult<std::int32_t> __init__(PyTuple *args, PyDict *kwargs);
 
 	PyResult<PyObject *> __str__() const;
 
-	static std::function<std::unique_ptr<TypePrototype>()> type_factory();
+	static std::unique_ptr<TypePrototype> register_type();
 
-	PyType *static_type() const override;
+	static PyType *class_type();
 
 	std::string format_exception_only() const override;
 

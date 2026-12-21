@@ -24,18 +24,11 @@ namespace {
 	std::string int_to_string(const PyInteger &value) { return value.as_big_int().get_str(); }
 }// namespace
 
-SyntaxError *SyntaxError::create(PyTuple *args)
-{
-	auto &heap = VirtualMachine::the().heap();
-	return heap.allocate<SyntaxError>(args);
-}
-
 SyntaxError *SyntaxError::create(std::string message)
 {
 	auto args = PyTuple::create(String{ std::move(message) });
 	if (args.is_err()) { TODO(); }
-	auto &heap = VirtualMachine::the().heap();
-	auto *error = heap.allocate<SyntaxError>(args.unwrap());
+	auto *error = BuiltinException::create(args.unwrap()).unwrap();
 	auto result = error->__init__(args.unwrap(), nullptr);
 	ASSERT(result.is_ok());
 	return error;
@@ -50,31 +43,28 @@ SyntaxError *SyntaxError::create(std::string message, SyntaxErrorLocation locati
 	if (info.is_err()) { TODO(); }
 	auto args = PyTuple::create(String{ std::move(message) }, info.unwrap());
 	if (args.is_err()) { TODO(); }
-	auto &heap = VirtualMachine::the().heap();
-	auto *error = heap.allocate<SyntaxError>(args.unwrap());
+	auto *error = BuiltinException::create(args.unwrap()).unwrap();
 	auto result = error->__init__(args.unwrap(), nullptr);
 	ASSERT(result.is_ok());
 	return error;
 }
 
 // Every attribute reads as None until `__init__` sets it, as in CPython.
-SyntaxError::SyntaxError(PyType *type)
-	: Exception(type), m_msg(py_none()), m_filename(py_none()), m_text(py_none()),
-	  m_lineno(py_none()), m_offset(py_none())
-{}
+SyntaxError::SyntaxError(PyType *type) : SyntaxError(type, nullptr) {}
 
-SyntaxError::SyntaxError(PyTuple *args)
-	: Exception(types::BuiltinTypes::the().syntax_error(), args), m_msg(py_none()),
-	  m_filename(py_none()), m_text(py_none()), m_lineno(py_none()), m_offset(py_none())
-{}
+SyntaxError::SyntaxError(PyType *type, PyTuple *args)
+	: BuiltinException(type), m_msg(py_none()), m_filename(py_none()), m_text(py_none()),
+	  m_lineno(py_none()), m_offset(py_none())
+{
+	m_args = args;
+}
 
 PyResult<PyObject *> SyntaxError::__new__(const PyType *type, PyTuple *args, PyDict *kwargs)
 {
-	ASSERT(type == types::syntax_error());
 	if (kwargs && !kwargs->map().empty()) {
-		return Err(type_error("SyntaxError() takes no keyword arguments"));
+		return Err(type_error("{}() takes no keyword arguments", type->name()));
 	}
-	return Ok(SyntaxError::create(args));
+	return BuiltinException::__new__(type, args, kwargs);
 }
 
 PyResult<int32_t> SyntaxError::__init__(PyTuple *args, PyDict *kwargs)
@@ -179,7 +169,7 @@ std::string SyntaxError::format_exception_only() const
 	return out.str();
 }
 
-PyType *SyntaxError::static_type() const
+PyType *SyntaxError::class_type()
 {
 	ASSERT(types::syntax_error());
 	return types::syntax_error();
@@ -195,29 +185,15 @@ void SyntaxError::visit_graph(Visitor &visitor)
 	visitor.visit(*m_offset);
 }
 
-namespace {
-
-	std::once_flag syntax_error_flag;
-
-	std::unique_ptr<TypePrototype> register_syntax_error()
-	{
-		return std::move(klass<SyntaxError>("SyntaxError", Exception::class_type())
-				.attr("msg", &SyntaxError::m_msg)
-				.attr("filename", &SyntaxError::m_filename)
-				.attr("lineno", &SyntaxError::m_lineno)
-				.attr("offset", &SyntaxError::m_offset)
-				.attr("text", &SyntaxError::m_text)
-				.type);
-	}
-}// namespace
-
-std::function<std::unique_ptr<TypePrototype>()> SyntaxError::type_factory()
+std::unique_ptr<TypePrototype> SyntaxError::register_type()
 {
-	return []() {
-		static std::unique_ptr<TypePrototype> type = nullptr;
-		std::call_once(syntax_error_flag, []() { type = register_syntax_error(); });
-		return std::move(type);
-	};
+	return std::move(klass<SyntaxError>(python_name, Exception::class_type())
+			.attr("msg", &SyntaxError::m_msg)
+			.attr("filename", &SyntaxError::m_filename)
+			.attr("lineno", &SyntaxError::m_lineno)
+			.attr("offset", &SyntaxError::m_offset)
+			.attr("text", &SyntaxError::m_text)
+			.type);
 }
 
 }// namespace py

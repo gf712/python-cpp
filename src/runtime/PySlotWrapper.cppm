@@ -6,7 +6,7 @@ export module py.runtime:slot_wrapper;
 import :type;
 import :bool_;
 import :none;
-import :type_error;
+import :builtin_exceptions;
 import :dict;
 import :integer;
 import :object;
