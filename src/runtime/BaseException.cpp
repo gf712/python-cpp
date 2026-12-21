@@ -38,6 +38,23 @@ BaseException::BaseException(const TypePrototype &type, PyTuple *args)
 	: PyBaseObject(type), m_args(args)
 {}
 
+namespace detail {
+	PyTuple *exception_message_args(std::string &&message)
+	{
+		auto msg = PyString::create(std::move(message));
+		ASSERT(msg.is_ok());
+		auto args = PyTuple::create(msg.unwrap());
+		ASSERT(args.is_ok());
+		return args.unwrap();
+	}
+
+	PyResult<PyObject *> allocate_exception(PyType *type)
+	{
+		ASSERT(type->issubclass(types::base_exception()));
+		return type->underlying_type().__alloc__(type);
+	}
+}// namespace detail
+
 PyResult<BaseException *> BaseException::create(PyTuple *args)
 {
 	auto &heap = VirtualMachine::the().heap();

@@ -3,7 +3,7 @@ module;
 
 export module py.runtime:arg_parser;
 import :type;
-import :type_error;
+import :builtin_exceptions;
 import :vm;
 import :dict;
 import :integer;

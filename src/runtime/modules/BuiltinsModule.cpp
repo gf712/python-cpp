@@ -1362,28 +1362,15 @@ auto builtin_exceptions()
 	return std::array{
 		types::base_exception(),
 		types::exception(),
-		types::type_error(),
-		types::assertion_error(),
-		types::attribute_error(),
-		types::value_error(),
-		types::name_error(),
-		types::runtime_error(),
 		types::import_error(),
-		types::key_error(),
-		types::not_implemented_error(),
 		types::module_not_found_error(),
-		types::os_error(),
-		types::lookup_error(),
-		types::index_error(),
-		types::warning(),
-		types::deprecation_warning(),
-		types::import_warning(),
-		types::pending_deprecation_warning(),
-		types::resource_warning(),
 		types::syntax_error(),
 		types::memory_error(),
 		types::stop_iteration(),
-		types::unbound_local_error(),
+		types::system_exit(),
+#define PY_EXCEPTION(Cpp, snake, Base) types::snake(),
+#include "runtime/exceptions.def"
+#undef PY_EXCEPTION
 	};
 }
 

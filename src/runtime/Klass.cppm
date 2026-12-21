@@ -5,7 +5,7 @@ module;
 export module py.runtime:klass;
 import :arg_parser;
 import :dict;
-import :type_error;
+import :builtin_exceptions;
 import :integer;
 import :string;
 import :tuple;
